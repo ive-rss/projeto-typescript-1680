@@ -1,0 +1,72 @@
+@startuml
+
+abstract class Conta {
+  - _saldo: number
+  - _transacoes: Transacao[]
+  + numero: string
+  + saldo: number
+  + extrato: Transacao[]
+  + depositar(valor)
+  + sacar(valor)
+  + transferir(valor, destino)
+  # podeSacar(valor)
+  # registrarTransacao(transacao)
+  # adicionarSaldo(valor)
+}
+
+class ContaCorrente {
+  - _limite: number
+  + getLimite()
+}
+
+class ContaPoupanca {
+  - _taxaJuros: number
+  + renderJuros()
+}
+
+class Cliente {
+  - _contas: Conta[]
+  - _chavesPix: Set<string>
+  + id: string
+  + nome: string
+  + adicionarConta()
+  + registrarChavePix()
+  + transferirViaPix()
+}
+
+class Transacao {
+  + id: string
+  + tipo: TipoTransacao
+  + valor: number
+  + data: Date
+  + descricao: string
+  - constructor()
+  + criarDeposito()
+  + criarSaque()
+  + criarTransferencia()
+  + criarJuros()
+  + toJSON()
+}
+
+class RegistroPix {
+  - _chaves: Map<string, Conta>
+  + registrar()
+  + obterConta()
+}
+
+class TipoTransacao {
+  <<const object + type>>
+}
+
+Conta <|-- ContaCorrente
+Conta <|-- ContaPoupanca
+
+Cliente "1" --> "*" Conta
+Conta "1" *-- "*" Transacao
+
+Cliente --> RegistroPix
+RegistroPix --> Conta
+
+Transacao --> TipoTransacao
+
+@enduml
